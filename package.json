@@ -9,7 +9,6 @@
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.3.5",
-        "alpinejs": "^3.17.6",
         "astro": "^7.4.14",
         "tailwindcss": "^4.3.5"
     }

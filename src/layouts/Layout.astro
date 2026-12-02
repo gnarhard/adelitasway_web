@@ -1,5 +1,7 @@
 ---
+import { Font, Image } from 'astro:assets';
 import '../styles/global.css';
+import iconImage from '../assets/images/adelitas_way_icon.png';
 
 interface Props {
     title?: string;
@@ -24,50 +26,56 @@ const currentYear = new Date().getFullYear();
 
     <title>{title}</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
-    </noscript>
+    {/* Self-hosted. Only used below the fold, so no preload. */}
+    <Font cssVariable="--font-bebas" />
 
     <slot name="head" />
 
-    <!-- Google Tag Manager -->
+    {/*
+      Google Tag Manager (GA4, Meta Pixel, TikTok Pixel), deferred until after the load event
+      and the next idle period so it never competes with page content.
+      Planned replacement: Cloudflare Zaraz. Its tools are already configured but disabled,
+      waiting on Meta and TikTok access tokens. Remove this snippet when Zaraz is switched on.
+    */}
     <script is:inline>
-        (function(w, d, s, l, i) {
-            w[l] = w[l] || [];
-            w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
-            var f = d.getElementsByTagName(s)[0],
-                j = d.createElement(s),
-                dl = l != 'dataLayer' ? '&l=' + l : '';
-            j.async = true;
-            j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-            f.parentNode.insertBefore(j, f);
-        })(window, document, 'script', 'dataLayer', 'GTM-WBDKL43Q');
+        (function (w, d, id) {
+            w.dataLayer = w.dataLayer || [];
+            function loadGtm() {
+                w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+                var s = d.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtm.js?id=' + id;
+                d.head.appendChild(s);
+            }
+            function schedule() {
+                if ('requestIdleCallback' in w) w.requestIdleCallback(loadGtm, { timeout: 2000 });
+                else w.setTimeout(loadGtm, 0);
+            }
+            if (d.readyState === 'complete') schedule();
+            else w.addEventListener('load', schedule, { once: true });
+        })(window, document, 'GTM-WBDKL43Q');
     </script>
-    <!-- End Google Tag Manager -->
 </head>
 <body class="antialiased">
-    <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WBDKL43Q"
         height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-    <!-- End Google Tag Manager (noscript) -->
 
-    <nav x-data="{ open: false, scrolled: false }"
-         @scroll.window="scrolled = window.scrollY > 60"
-         :class="scrolled ? 'bg-black/95 backdrop-blur-md border-b border-white/10 shadow-lg' : 'bg-gradient-to-b from-black/80 to-transparent'"
-         class="fixed w-full top-0 z-50 transition-all duration-500 bg-gradient-to-b from-black/80 to-transparent">
+    <nav id="site-nav"
+         class="fixed w-full top-0 z-50 transition-all duration-500 bg-gradient-to-b from-black/80 to-transparent data-scrolled:bg-none data-scrolled:bg-black/95 data-scrolled:backdrop-blur-md data-scrolled:border-b data-scrolled:border-white/10 data-scrolled:shadow-lg">
         <div class="max-w-7xl mx-auto px-6 flex items-center justify-between h-[70px]">
             <a href="/" class="shrink-0">
-                <img src="/images/adelitas_way_icon.png" alt="Adelitas Way" width="52" height="52" class="opacity-90 hover:opacity-100 transition-opacity">
+                <Image src={iconImage} alt="Adelitas Way" width={52} height={52} densities={[1, 2]} loading="eager"
+                       class="opacity-90 hover:opacity-100 transition-opacity" />
             </a>
-            <button @click="open = !open"
-                    class="lg:hidden text-white/70 hover:text-white p-1.5 transition-colors focus:outline-none"
-                    aria-label="Toggle navigation">
+            <button id="nav-toggle"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="mobile-menu"
+                    aria-label="Toggle navigation"
+                    class="group lg:hidden text-white/70 hover:text-white p-1.5 transition-colors focus:outline-none">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
-                    <path x-show="open" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
+                    <path class="group-aria-expanded:hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+                    <path class="hidden group-aria-expanded:inline" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
             <div class="hidden lg:flex items-center gap-8">
@@ -78,21 +86,12 @@ const currentYear = new Date().getFullYear();
                 <a href="#connect" class="nav-link">CONNECT</a>
             </div>
         </div>
-        <div x-show="open"
-             x-cloak
-             @click.away="open = false"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 -translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 translate-y-0"
-             x-transition:leave-end="opacity-0 -translate-y-2"
-             class="lg:hidden bg-black/97 backdrop-blur-md px-6 pb-6 border-t border-white/10">
-            <a href="#about" @click="open = false" class="mobile-nav-link">ABOUT</a>
-            <a href="#tour" @click="open = false" class="mobile-nav-link">TOUR</a>
+        <div id="mobile-menu" class="mobile-menu lg:hidden bg-black/97 backdrop-blur-md px-6 pb-6 border-t border-white/10">
+            <a href="#about" class="mobile-nav-link">ABOUT</a>
+            <a href="#tour" class="mobile-nav-link">TOUR</a>
             <a href="https://merch.adelitaswaymusic.com/" target="_blank" class="mobile-nav-link">VIP EXCLUSIVES</a>
             <a href="https://adelitaswaymerch.bigcartel.com/" class="mobile-nav-link">MERCH</a>
-            <a href="#connect" @click="open = false" class="mobile-nav-link">CONNECT</a>
+            <a href="#connect" class="mobile-nav-link">CONNECT</a>
         </div>
     </nav>
 
@@ -101,19 +100,38 @@ const currentYear = new Date().getFullYear();
 
         <footer class="py-10 bg-black border-t border-white/10">
             <div class="max-w-7xl mx-auto px-6 text-center">
-                <img src="/images/adelitas_way_icon.png" alt="Adelitas Way" width="36" height="36" class="mx-auto mb-5 opacity-30">
+                <Image src={iconImage} alt="Adelitas Way" width={36} height={36} densities={[1, 2]}
+                       class="mx-auto mb-5 opacity-30" />
                 <p class="text-white/50 text-xs tracking-[0.25em] uppercase mb-1">&copy; <span id="current-year">{currentYear}</span> Adelitas Way. All rights reserved.</p>
                 <p class="text-white/35 text-xs tracking-[0.2em] uppercase">Designed &amp; Developed by <a href="https://gnarhard.com" target="_blank" class="hover:text-white/60 transition-colors">gnarhard</a></p>
             </div>
         </footer>
     </main>
 
-    <script src="https://kit.fontawesome.com/fbd2e4f78f.js" crossorigin="anonymous" is:inline></script>
-
     <script>
-        import Alpine from 'alpinejs';
+        const nav = document.getElementById('site-nav')!;
+        const toggle = document.getElementById('nav-toggle')!;
+        const menu = document.getElementById('mobile-menu')!;
 
-        Alpine.start();
+        const updateScrolled = () => nav.toggleAttribute('data-scrolled', window.scrollY > 60);
+        updateScrolled();
+        window.addEventListener('scroll', updateScrolled, { passive: true });
+
+        const setMenuOpen = (open: boolean) => {
+            toggle.setAttribute('aria-expanded', String(open));
+            menu.toggleAttribute('data-open', open);
+        };
+
+        toggle.addEventListener('click', () => setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+        menu.addEventListener('click', (event) => {
+            if ((event.target as Element).closest('a')) setMenuOpen(false);
+        });
+        document.addEventListener('click', (event) => {
+            if (!nav.contains(event.target as Node)) setMenuOpen(false);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') setMenuOpen(false);
+        });
 
         const currentYearElement = document.getElementById('current-year');
         if (currentYearElement) {

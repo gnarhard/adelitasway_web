@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+@theme inline {
+    /* --font-bebas is defined by Astro's <Font> component. */
+    --font-heading: var(--font-bebas);
+}
+
 @layer base {
     *,
     ::after,
@@ -21,18 +26,38 @@
     }
 
     h1, h2, h3, h4, h5, h6 {
-        font-family: 'Bebas Neue', sans-serif;
+        font-family: var(--font-bebas);
         font-weight: 400;
         font-style: normal;
         color: #ffffff;
     }
-
-    [x-cloak] {
-        display: none !important;
-    }
 }
 
 @layer components {
+    /* Mobile menu: animates in and out of display: none. Browsers without
+       @starting-style support toggle instantly. */
+    .mobile-menu {
+        display: none;
+        opacity: 0;
+        translate: 0 -0.5rem;
+        transition: opacity 150ms ease-in, translate 150ms ease-in, display 150ms allow-discrete;
+    }
+
+    .mobile-menu[data-open] {
+        display: block;
+        opacity: 1;
+        translate: 0 0;
+        transition-duration: 200ms;
+        transition-timing-function: ease-out;
+    }
+
+    @starting-style {
+        .mobile-menu[data-open] {
+            opacity: 0;
+            translate: 0 -0.5rem;
+        }
+    }
+
     .nav-link {
         @apply text-white/80 hover:text-white text-xs tracking-[0.2em] transition-colors duration-200 relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-px after:bg-[#7BBEFD] after:transition-all after:duration-300 hover:after:w-full pb-0.5;
     }
